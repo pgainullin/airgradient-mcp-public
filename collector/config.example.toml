@@ -1,0 +1,29 @@
+# AirGradient collector configuration.
+# Default location: ~/.config/airgradient-collector/config.toml (override with --config).
+
+# Must match a monitor id registered in the Worker (npm run admin -- monitor add ...).
+monitor_id = "living-room"
+
+# The sensor's local API. Prefer the DHCP-reserved IP; mDNS works too:
+#   http://airgradient_<serial>.local
+sensor_url = "http://192.168.50.20"
+
+# The Worker's ingest endpoint.
+ingest_url = "https://air.example.com/ingest"
+
+# Ingestion key id from `npm run admin -- ingest-key create <monitor-id>`.
+key_id = "living-room-20261014"
+
+# Where the HMAC secret is read from: "file" (default; works under a LaunchDaemon or systemd)
+# or "keychain" (macOS only: login keychain, generic password service "airgradient-collector", account = key_id;
+# only works when the user is logged in, i.e. under a LaunchAgent).
+secret_source = "file"
+secret_file = "~/.config/airgradient-collector/ingest-key.secret"
+
+# Optional overrides
+# db_path = "~/Library/Application Support/airgradient-collector/outbox.sqlite3"   # macOS default
+# db_path = "~/.local/share/airgradient-collector/outbox.sqlite3"                  # Linux default
+# poll_interval_s = 60
+# batch_size = 200
+# pending_retention_days = 30   # offline buffer; must be >= 7
+# sent_retention_days = 2

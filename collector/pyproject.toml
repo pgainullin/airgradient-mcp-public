@@ -1,0 +1,23 @@
+[project]
+name = "ag-collector"
+version = "1.0.0"
+description = "Polls an AirGradient ONE on the LAN and delivers readings to the AirGradient MCP Worker"
+requires-python = ">=3.12"
+license = "MIT"
+dependencies = ["httpx==0.28.1"]
+
+[project.scripts]
+ag-collector = "ag_collector.main:main"
+
+[dependency-groups]
+dev = ["pytest==8.4.2"]
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/ag_collector"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

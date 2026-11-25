@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<!-- Daily D1 export at 04:15 local time. Install like the collector (see docs/OPERATIONS.md). -->
+<plist version="1.0">
+<dict>
+  <key>Label</key><string>com.airgradient.d1-backup</string>
+  <key>UserName</key><string>__USER__</string>
+  <key>ProgramArguments</key>
+  <array><string>/bin/sh</string><string>__REPO__/ops/backup-d1.sh</string><string>__ENV__</string></array>
+  <key>EnvironmentVariables</key>
+  <dict>
+    <key>HOME</key><string>__HOME__</string>
+    <key>PATH</key><string>/opt/homebrew/bin:/usr/bin:/bin:/usr/sbin:/sbin</string>
+  </dict>
+  <key>StartCalendarInterval</key><dict><key>Hour</key><integer>4</integer><key>Minute</key><integer>15</integer></dict>
+  <key>Umask</key><integer>63</integer>
+  <key>StandardOutPath</key><string>__HOME__/Library/Logs/airgradient-collector/d1-backup.log</string>
+  <key>StandardErrorPath</key><string>__HOME__/Library/Logs/airgradient-collector/d1-backup.log</string>
+</dict>
+</plist>

@@ -1,0 +1,19 @@
+# Filled in by scripts/install-systemd.sh. Runs as __USER__ from boot, without a login session.
+[Unit]
+Description=AirGradient collector (polls the sensor, delivers readings to the Worker)
+Wants=network-online.target
+After=network-online.target
+
+[Service]
+Type=simple
+User=__USER__
+Environment=HOME=__HOME__
+WorkingDirectory=__HOME__
+ExecStart=__REPO__/collector/.venv/bin/ag-collector run --config __HOME__/.config/airgradient-collector/config.toml
+Restart=always
+RestartSec=30
+UMask=0077
+NoNewPrivileges=true
+
+[Install]
+WantedBy=multi-user.target

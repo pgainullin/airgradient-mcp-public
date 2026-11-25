@@ -1,0 +1,4 @@
+# Copy to .dev.vars for `wrangler dev`. Never commit .dev.vars.
+OIDC_CLIENT_SECRET=local-dev-secret
+INGEST_KEY_LOCAL_KEY=replace-with-64-random-hex-characters-for-local-development-only-00
+CONSENT_SECRET=replace-with-32-plus-random-characters-local

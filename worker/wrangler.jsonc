@@ -1,0 +1,73 @@
+// Cloudflare Worker for AirGradient ingestion + MCP.
+// This committed file is a template: the dev/prod placeholders marked REPLACE_ME stay as they are.
+// For your own deployment, copy it to wrangler.deploy.jsonc (git-ignored) and fill that in;
+// `npm run wrangler`, `npm run deploy:*`, the admin CLI and ops/ scripts use it when present
+// (see docs/DEPLOY.md).
+// Secrets are never stored here: OIDC_CLIENT_SECRET, ALERT_WEBHOOK_URL and one
+// INGEST_KEY_<KEY_ID> per collector key are set with `wrangler secret put <NAME> --env <env>`.
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "airgradient-mcp",
+  "main": "src/index.ts",
+  "compatibility_date": "2026-10-01",
+  "compatibility_flags": ["nodejs_compat"],
+  "workers_dev": false,
+  "observability": { "enabled": true },
+
+  // Top-level config is used only for local `wrangler dev` and tests.
+  "vars": {
+    "PUBLIC_ORIGIN": "http://localhost:8787",
+    "OIDC_ISSUER": "http://localhost:8788",
+    "OIDC_CLIENT_ID": "local-dev",
+    "OUTDOOR_SG_NEA": "true"
+  },
+  "d1_databases": [{ "binding": "DB", "database_name": "airgradient-local", "database_id": "local", "migrations_dir": "migrations" }],
+  "kv_namespaces": [{ "binding": "OAUTH_KV", "id": "local" }],
+  "ratelimits": [
+    { "name": "INGEST_LIMITER", "namespace_id": "1001", "simple": { "limit": 30, "period": 60 } },
+    { "name": "MCP_LIMITER", "namespace_id": "1002", "simple": { "limit": 120, "period": 60 } }
+  ],
+  "triggers": { "crons": ["*/5 * * * *", "23 3 * * *"] },
+
+  "env": {
+    "dev": {
+      "name": "airgradient-mcp-dev",
+      "routes": [{ "pattern": "air-dev.REPLACE_ME.example", "custom_domain": true }],
+      "vars": {
+        "PUBLIC_ORIGIN": "https://air-dev.REPLACE_ME.example",
+        "OIDC_ISSUER": "REPLACE_ME",
+        "OIDC_CLIENT_ID": "REPLACE_ME",
+        // Set "true" only if every login method of your IdP proves the email address (e.g.
+        // Cloudflare Access with the one-time PIN only). Re-check before adding login methods.
+        "OIDC_EMAILS_VERIFIED": "false",
+        // Singapore-only get_outdoor_air_quality tool (NEA). Leave "false" elsewhere.
+        "OUTDOOR_SG_NEA": "false"
+      },
+      "d1_databases": [{ "binding": "DB", "database_name": "airgradient-dev", "database_id": "REPLACE_ME", "migrations_dir": "migrations" }],
+      "kv_namespaces": [{ "binding": "OAUTH_KV", "id": "REPLACE_ME" }],
+      "ratelimits": [
+        { "name": "INGEST_LIMITER", "namespace_id": "2001", "simple": { "limit": 30, "period": 60 } },
+        { "name": "MCP_LIMITER", "namespace_id": "2002", "simple": { "limit": 120, "period": 60 } }
+      ],
+      "triggers": { "crons": ["*/5 * * * *", "23 3 * * *"] }
+    },
+    "prod": {
+      "name": "airgradient-mcp",
+      "routes": [{ "pattern": "air.REPLACE_ME.example", "custom_domain": true }],
+      "vars": {
+        "PUBLIC_ORIGIN": "https://air.REPLACE_ME.example",
+        "OIDC_ISSUER": "REPLACE_ME",
+        "OIDC_CLIENT_ID": "REPLACE_ME",
+        "OIDC_EMAILS_VERIFIED": "false",
+        "OUTDOOR_SG_NEA": "false"
+      },
+      "d1_databases": [{ "binding": "DB", "database_name": "airgradient-prod", "database_id": "REPLACE_ME", "migrations_dir": "migrations" }],
+      "kv_namespaces": [{ "binding": "OAUTH_KV", "id": "REPLACE_ME" }],
+      "ratelimits": [
+        { "name": "INGEST_LIMITER", "namespace_id": "3001", "simple": { "limit": 30, "period": 60 } },
+        { "name": "MCP_LIMITER", "namespace_id": "3002", "simple": { "limit": 120, "period": 60 } }
+      ],
+      "triggers": { "crons": ["*/5 * * * *", "23 3 * * *"] }
+    }
+  }
+}
